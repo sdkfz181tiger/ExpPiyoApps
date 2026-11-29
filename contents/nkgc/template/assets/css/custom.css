@@ -48,3 +48,7 @@ footer.fixed-bottom {
 	flex-shrink: 0;
 	width: 100%;
 }
+
+.navbar img{
+	width: auto; height: 1.0rem;
+}
