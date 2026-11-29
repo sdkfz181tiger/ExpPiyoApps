@@ -22,7 +22,8 @@ const app = Vue.createApp({
 		this.changeMode(MODE_TITLE);
 
 		// Icons
-		loadAxios("./contents/nkgc/template/games/data.json", json=>{
+		const path = "./contents/nkgc/template/";
+		loadAxios(path + "games/data.json", json=>{
 
 			const tbody = document.querySelector("#nkgc-icons tbody");
 			json["data"].reverse().forEach((item, index)=>{
@@ -35,8 +36,8 @@ const app = Vue.createApp({
 				td.className = "pb-1";
 				td.innerHTML = `
 					<a class="mx-2"
-					   href="./contents/nkgc/template/index.html?id=${item.id}">
-						<img src="./contents/nkgc/template/games/${item.id}.png">
+					   href=${path}index.html?id=${item.id}">
+						<img src="${path}games/${item.id}.png">
 					</a><br>
 					<small>${item.title}</small>
 				`;
