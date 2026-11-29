@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>暴れん坊チャンバラ 広フィールド派生 v6</title>
+<title>暴れん坊チャンバラ 広フィールド派生 v11</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; padding:0; background:#22301a; color:#fff; font-family: sans-serif; overflow:hidden; height:100%; }
   #hud { height:56px; display:flex; align-items:center; gap:12px; padding:6px 10px; background:#2b1a0e; }
   #hud .box { line-height:1.1; }
   #hud .label { font-size:10px; color:#d8b98a; }
-  #hud .val { font-size:20px; font-weight:bold; }
+  #hud .val { font-size:20px; font-weight:bold; display:inline-block; }
+  @keyframes cntPop { 0%{ transform:scale(1); } 35%{ transform:scale(1.5); } 100%{ transform:scale(1); } }
+  #hud .val.pop { animation: cntPop .28s ease-out; }
+  #hud .val.hot { color:#ff5252 !important; }
   #timeVal.danger { color:#ff5252; animation: pulse .5s infinite alternate; }
   @keyframes pulse { from { transform:scale(1);} to { transform:scale(1.15);} }
   #timeBarWrap { height:10px; background:#4a3421; position:relative; }
@@ -32,22 +35,27 @@
   .hl { background:#ffe082; padding:0 4px; border-radius:3px; font-weight:bold; }
   #flash { position:fixed; left:0; right:0; top:84px; text-align:center; font-size:26px; font-weight:bold; color:#ffeb3b; text-shadow:2px 2px 0 #b71c1c, -1px -1px 0 #b71c1c; z-index:6; pointer-events:none; opacity:0; }
   #itemBar button { font-size:12.5px; font-weight:bold; padding:7px 8px; margin:2px 1px; border:none; border-radius:8px; color:#fff; }
+#evBanner{ display:none; position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:14; background:rgba(136,14,79,.88); color:#fff; font-size:14px; font-weight:bold; padding:6px 14px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.35); }
 </style>
 </head>
 <body>
 <div id="hud">
   <div class="box"><div class="label">時間</div><div class="val" id="timeVal">60</div></div>
+  <div class="box"><div class="label">危険度</div><div class="val" id="lvVal" style="color:#ff7043;">Lv1</div></div>
   <div class="box"><div class="label">ぶった切り</div><div class="val" id="killVal" style="color:#ffb300;">0</div></div>
+  <div class="box"><div class="label">敵</div><div class="val" id="enemyVal" style="color:#ef9a9a;">0</div></div>
   <div class="box"><div class="label">移動距離</div><div class="val" id="distVal" style="font-size:16px;">0m</div></div>
+  <div class="box"><div class="label">武勲</div><div class="val" id="bukanVal" style="font-size:13px; color:#ffd54f;">―</div></div>
   <div class="box" style="margin-left:auto;"><div class="label">体力</div><div class="val" id="hpVal" style="font-size:15px;">❤️❤️❤️❤️❤️</div></div>
 </div>
 <div id="timeBarWrap"><div id="timeBar"></div></div>
 <canvas id="game"></canvas>
 <div id="flash"></div>
-<div id="verBadge">広フィールド派生 v6</div>
+<div id="evBanner"></div>
+<div id="verBadge">広フィールド派生 v11</div>
 <button id="btnQuit" style="display:none; position:fixed; left:8px; bottom:calc(10px + max(24px, env(safe-area-inset-bottom, 0px))); z-index:15; font-size:14px; font-weight:bold; padding:9px 14px; border:none; border-radius:9px; background:#37474f; color:#fff;">■ やめる</button>
 <div id="itemBar" style="display:none; position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:15; width:98%; text-align:center;">
-  <button id="btnPHeart" style="background:#c62828;">❤️ 回復</button><button id="btnPYoto1" style="background:#6a1b9a;">🗡️ 妖刀1</button><button id="btnPDual" style="background:#ef6c00;">⚔️ 二刀流</button><button id="btnPKoban" style="background:#8d6e00;">🪙 用心棒</button><button id="btnPShuriken" style="background:#00695c;">🌀 手裏剣</button><button id="btnPReset" style="background:#37474f;">🔄 リセット</button>
+  <button id="btnPHeart" style="background:#c62828;">❤️ 回復</button><button id="btnPYoto1" style="background:#6a1b9a;">🗡️ 妖刀1</button><button id="btnPDual" style="background:#ef6c00;">⚔️ 二刀流</button><button id="btnPKoban" style="background:#8d6e00;">🪙 用心棒</button><button id="btnPShuriken" style="background:#00695c;">🌀 手裏剣</button><button id="btnPRare" style="background:#b8860b;">🌟 秘剣（仮）</button><button id="btnPStrong" style="background:#7b1fa2;">👹 強敵</button><button id="btnPReset" style="background:#37474f;">🔄 リセット</button>
   <div style="margin-top:3px; font-size:11.5px; font-weight:bold; color:#fff; text-shadow:0 1px 3px #000;">練習用アイテム：押すとその場で発動／リセットで効果ぜんぶ消し</div>
   <div style="margin-top:5px;"><span style="font-size:11.5px; font-weight:bold; color:#fff; text-shadow:0 1px 3px #000;">🎛️ 制御距離：</span><button id="btnC98" style="background:#5d4037;">98（現行）</button><button id="btnC70" style="background:#5d4037;">70</button><button id="btnC50" style="background:#5d4037;">50</button><button id="btnC35" style="background:#5d4037;">35</button></div>
   <div style="margin-top:2px; font-size:11.5px; font-weight:bold; color:#fff; text-shadow:0 1px 3px #000;">青い丸＝制御点。その延長線の先に刀身（98／妖刀160）があります</div>
@@ -55,34 +63,39 @@
 
 <div class="overlay" id="titleOverlay">
   <div class="card">
-    <div class="card-head"><h1>⚔️ チャンバラ広フィールド派生 <span style="color:#c62828;">v6</span></h1><div class="sub">暴れん坊チャンバラの刀システムの派生モック／妖刀2（斬撃）なし版</div></div>
+    <div class="card-head"><h1>⚔️ チャンバラ広フィールド派生 <span style="color:#c62828;">v11</span></h1><div class="sub">暴れん坊チャンバラの刀システムの派生モック／姫救出イベント＋武勲版</div></div>
     <div class="scroll-body">
       <p><b>目的（一言）</b><br>めちゃくちゃ広い野原を走り回って、画面の端から湧いてくる敵を<span class="hl">どれだけぶった切れるか</span>。</p>
       <p><b>フィールドとカメラ</b><br>・フィールドは画面の何倍も広い野原です（解釈値：<span class="hl">2400×1600</span>）<br>・<span class="hl">画面（カメラ）が将軍を追いかけて</span>滑らかにスクロールします。右上のミニマップに全体の位置が出ます<br>・操作は<span class="hl">ドラッグ（相対1:1）</span>、刀は本編v2と同じ物理（制御距離98の時）。指を離しても刀は回りません</p>
       <p><b>敵</b><br>・敵は<span class="hl">画面の端の外から</span>湧いて将軍を追ってきます。触れると体力-1、体力0で終了。時間とともに増えます（最大12体）</p>
-      <p><b>アイテム（あなたの指定・現在5種）</b><br>敵を斬るとたまに落ちます（解釈値：12%）。触れると発動します。<br>
+      <p><b>アイテム（あなたの指定・現在6種）</b><br>敵を斬るとたまに落ちます（解釈値：12%）。触れると発動します。<br>
       ・❤️ <b>回復</b>：体力+1。満タンの時は「+1斬り」のボーナスに化けます<br>
       ・🗡️ <b>妖刀1（仮）</b>：一定時間、<span class="hl">刀が伸びます</span>（解釈値：8秒／刃98→160）。v3では<span class="hl">制御の距離は伸ばさず、刃だけが延長線の先に伸びる</span>ので、v2より扱いやすいはず<br>
       ・🌙 <b>妖刀2（仮）</b>：飛ぶ斬撃は<span class="hl">いったん無し</span>になりました（v6・あなたの指示。戻したくなったら言ってください）<br>
       ・⚔️ <b>2本刀</b>：一定時間、二刀流（解釈値：8秒）。左手にも物理の刀が出て、両方で斬れます<br>
       ・🪙 <b>小判</b>：<span class="hl">用心棒</span>が後ろについてきて、斬られそうになると<span class="hl">1回分身代わり</span>になってくれます（最大2人まで）<br>
-      ・🌀 <b>手裏剣</b>：一定時間、一定間隔で手裏剣を投げ続けます（解釈値：6秒／0.35秒に1発）。狙いは<span class="hl">投げる瞬間に敵の中からランダムに1体</span>を選んで、その敵めがけて投げます（v5で変更：正面判定はやめました）。練習モードでは人形からランダムに選びます。対象がいない時は投げません</p>
+      ・🌀 <b>手裏剣</b>：一定時間、一定間隔で手裏剣を投げ続けます（解釈値：6秒／0.35秒に1発）。狙いは<span class="hl">投げる瞬間に敵の中からランダムに1体</span>を選んで、その敵めがけて投げます（v5で変更：正面判定はやめました）。練習モードでは人形からランダムに選びます。対象がいない時は投げません<br>
+      ・🌟 <b>レアアイテム（名前は未定・仮で「秘剣」）</b>：拾うと<span class="hl">自分を中心に剣が一周</span>し、<span class="hl">中心から広がる斬撃で画面内の敵を全部倒します</span>（解釈値：ドロップの約4%だけ出るレア／広がり約0.7秒）。名前が決まったら教えてください、その名前に変えます</p>
       <p><b>刀の実験：制御距離（v3・あなたの案）</b><br>「長くなるほど扱いづらい」の正体は、刀の物理が<span class="hl">先端の点</span>を握っていたことでした。v3では2つに分けました。<br>・<span class="hl">制御点</span>：物理で握る点。手からの距離＝制御距離で、短いほど素直についてきます<br>・<span class="hl">刀身</span>：制御点の<span class="hl">延長線の先</span>に、ノーマルの刀（98）／妖刀1（160）があります。斬る判定と「斬れる速さ」は刀身の先端で測るので、制御を短くしても斬れ味は落としていません<br>調整は2か所でできます。<span class="hl">タイトル画面のスライダー</span>（25〜130、スタート前に評価用に決める）と、練習モードの「🎛️ 制御距離」ボタン（98／70／50／35、その場で切替）です。どちらで変えても連動します。青い丸が制御点です。気に入った距離があれば、それを正式な仕様にします。</p>
-      <p><b>制限時間ON/OFF（評価用）</b><br>下の茶色ボタンで切替。ON＝60秒カウントダウン／OFF＝無制限（体力が尽きるまで）。</p>
+      <p><b>制限時間ON/OFF（評価用）</b><br>下の茶色ボタンで切替。ON＝60秒カウントダウン／OFF＝無制限（体力が尽きるまで）。初期値は無制限です。<span class="hl">制御距離と制限時間は、前回プレイした設定が端末に記憶され</span>、次に開いた時もそのまま始まります（v9・あなたの指定：初期の制御距離は30）。</p>
+      <p><b>危険度（v7・あなたの指定）</b><br>ゲームモードでは<span class="hl">12秒ごとに危険度Lvが上がり</span>、画面の外（上下左右の周り）から敵がどんどん増えてきます（解釈値：同時に出る敵は 5＋Lv×2体・上限26体／出てくる間隔はだんだん短く・下限0.35秒／Lv5からは1回に2体ずつ／敵の足もLvごとに少し速く・上限+24）。Lvは画面の上に表示され、上がる時に合図が出ます。制限時間OFFでは上限まで上がり続けます。</p>
+      <p><b>カウンターと斬撃エフェクト（v8・あなたの指定）</b><br>画面の上の「ぶった切り」と「敵」の数字は、変わるたびに<span class="hl">ポンッと弾けて</span>アニメーションします（敵が15体以上になると赤く警告）。斬った瞬間には、斬った場所に<span class="hl">斬撃の弧</span>がスパッと出ます。</p>
+      <p><b>強敵（v10・あなたの指定）</b><br>ゲームモードでは<span class="hl">50斬りごとに強敵が1体ずつ</span>、画面の外から現れます（倒すと次の強敵が来ます）。<span class="hl">1000斬りを超えると、同時に2体まで</span>出るようになります。出てくる順に手強くなります（色と名前と頭の上の●＝残り体力で見分けられます）。<br>・1体目＝<span style="color:#e65100;"><b>大男</b></span>：一回りデカい（2回切る）<br>・2体目＝<span style="color:#8e24aa;"><b>巨漢</b></span>：ふた周りデカい（3回切る）<br>・3体目＝<span style="color:#1565c0;"><b>剣士</b></span>：たまに刀を振ります（「！」の予告のあと・弱）<br>・4体目＝<span style="color:#b71c1c;"><b>二刀流</b></span>：刀2本、少し広く振ります<br>・5体目からは<span class="hl">組み合わせ</span>（大男×剣士、巨漢×二刀流など）で、だんだん硬くなります<br>練習モードの「👹 強敵」ボタンでも呼び出せます（押すたびに次の強さ）。数値は全部 解釈値です。</p>
+      <p><b>姫救出イベント（v11・お試し／あなたの指定）</b><br>ゲームモードで<span class="hl">不定期</span>に、マップのどこか（画面の外）で<span class="hl">お姫様が襲われます</span>。ピンクの矢印と距離を頼りに、<span class="hl">制限時間（30秒）内に駆けつける</span>とイベント開始。姫の一行を守りながら、取り囲む<span class="hl">集団（強敵入り）を全部斬る</span>と成功です。<br>・成功すると<span class="hl">武勲</span>が上がります（称号コレクション：初陣の武勲→姫の盾→…→伝説の将軍。端末に記憶され、結果画面で一覧できます）<br>・<span class="hl">姫たちへの当たり判定はありません</span>（斬っても当たっても無事です）<br>・イベントのたびに、集団の数も強敵の数も増えていきます<br>・間に合わないと姫は逃げ延びてイベント終了（ペナルティなし）<br>発生間隔・制限時間・集団の増え方は全部 解釈値です。</p>
       <p><b>練習モード＋アイテム練習（v2・あなたの指定）</b><br>緑ボタンから。時間なし・敵なし・体力なし、人形12体。<br>画面の上に<span class="hl">アイテムボタン</span>が出ます。押すと<span class="hl">その場で効果が発動</span>するので、ドロップを待たずに1つずつ試せます。<span class="hl">🔄リセット</span>で発動中の効果・用心棒・場のアイテムを全部消して、人形も全員復活します。人形を斬った時のドロップ（25%）から拾う練習もできます。</p>
       <p style="color:#8a6a42;font-size:12px;">数値は全部私の解釈値です（妖刀1・二刀流8秒／手裏剣6秒／刀の伸び160）。まず判定してほしいのは、各アイテムの「発動した感」が気持ちいいかと、練習で選んで発動→リセットの流れが使いやすいかです。</p>
     </div>
     <div class="card-foot"><div style="margin-bottom:10px; background:#efe0bd; border-radius:10px; padding:8px 12px 4px;">
-      <div style="font-size:13.5px; font-weight:bold; color:#5d3a1a;">🎛️ 制御距離：<span id="ctrlVal">98</span> <span style="font-weight:normal; font-size:11px;">（短いほど素直／長いほど鞭のように暴れる）</span></div>
-      <input id="ctrlSlider" type="range" min="25" max="130" step="1" value="98" style="width:100%; height:36px; accent-color:#8d6e00;">
+      <div style="font-size:13.5px; font-weight:bold; color:#5d3a1a;">🎛️ 制御距離：<span id="ctrlVal">30</span> <span style="font-weight:normal; font-size:11px;">（短いほど素直／長いほど鞭のように暴れる）</span></div>
+      <input id="ctrlSlider" type="range" min="25" max="130" step="1" value="30" style="width:100%; height:36px; accent-color:#8d6e00;">
       <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8a6a42; padding-bottom:4px;"><span>25 短い</span><span>98 現行</span><span>130 長い</span></div>
-    </div><div id="ready">準備中…</div><button id="btnStart">▶ ぶった切り開始</button><button id="btnPractice" style="margin-top:8px; background:#558b2f;">🏯 練習モード（人形・アイテム練習）</button><button id="btnLimit" style="margin-top:8px; background:#6d4c41;">⏱️ 制限時間：ON（60秒）</button></div>
+    </div><div id="ready">準備中…</div><button id="btnStart">▶ ぶった切り開始</button><button id="btnPractice" style="margin-top:8px; background:#558b2f;">🏯 練習モード（人形・アイテム練習）</button><button id="btnLimit" style="margin-top:8px; background:#6d4c41;">⏱️ 制限時間：OFF（無制限）</button></div>
   </div>
 </div>
 
 <div class="overlay hidden" id="resultOverlay">
   <div class="card">
-    <div class="card-head"><h1 id="resultTitle">結果</h1><div class="sub">広フィールド派生 v6</div></div>
+    <div class="card-head"><h1 id="resultTitle">結果</h1><div class="sub">広フィールド派生 v11</div></div>
     <div class="scroll-body" id="resultBody"></div>
     <div class="card-foot"><button id="btnRetry">🔁 もう一回</button><button id="btnToTitle" style="margin-top:8px; background:#37474f;">タイトルへ戻る</button></div>
   </div>
@@ -99,16 +112,22 @@ var viewW = 360, viewH = 560, DPR = 1;
 
 var WORLD_W = 2400, WORLD_H = 1600;
 var playing = false, dragging = false;
-var limitOn = true, practice = false;
+var limitOn = false, practice = false;
 var timeRem = 60, elapsed = 0, kills = 0, combo = 0, comboT = 0, maxCombo = 0;
-var spawnT = 0, distM = 0;
+var spawnT = 0, distM = 0, shownLevel = 1;
 var dragStart = {x:0,y:0}, playerStart = {x:0,y:0};
 var enemies = [], parts = [], floats = [], dummies = [], itemsOnField = [];
 var helpers = [], posTrail = [], shurikens = [];
+var slashes = [], rareSpin = null;
 var camX = 0, camY = 0;
 var yoto1T = 0, dualT = 0;
 var shurikenT = 0, shurikenTick = 0, faceX = 0, faceY = -1;
-var ctrlDist = 98;
+var ctrlDist = 30;
+var SETTINGS_KEY = 'widefieldSettingsV1';
+var bukan = 0;
+function saveSettings(){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ctrl: ctrlDist, limitOn: limitOn, bukan: bukan })); } catch(e){} }
+function loadSettings(){ try { var sv = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); if(sv){ if(typeof sv.ctrl==='number') ctrlDist = Math.min(130, Math.max(25, sv.ctrl)); if(typeof sv.limitOn==='boolean') limitOn = sv.limitOn; if(typeof sv.bukan==='number' && sv.bukan>0) bukan = Math.floor(sv.bukan); } } catch(e){} }
+loadSettings();
 
 var player = { x:1200, y:800, px:1200, py:800, vx:0, vy:0, hp:5, walk:0, hurtT:0 };
 var BASE_BLADE = 98, LONG_BLADE = 160;
@@ -158,6 +177,7 @@ function camTarget(){
 }
 function snapCam(){ var t = camTarget(); camX = t.x; camY = t.y; }
 
+function dangerLevel(){ return Math.floor(elapsed/12) + 1; }
 function spawnZako(){
   var side = Math.floor(Math.random()*4);
   var x, y, m = rnd(40, 90);
@@ -166,7 +186,46 @@ function spawnZako(){
   else if(side===2){ x = camX + rnd(0, viewW); y = camY - m; }
   else { x = camX + rnd(0, viewW); y = camY + viewH + m; }
   x = clamp(x, 30, WORLD_W-30); y = clamp(y, 44, WORLD_H-16);
-  enemies.push({ x:x, y:y, vx:0, vy:0, speed:rnd(55,90), walk:rnd(0,6), atkCd:rnd(0.3,0.9), dead:false, fromEdge:{x:x, y:y} });
+  enemies.push({ x:x, y:y, vx:0, vy:0, speed:rnd(55,90) + Math.min(24, (dangerLevel()-1)*2), walk:rnd(0,6), atkCd:rnd(0.3,0.9), dead:false, fromEdge:{x:x, y:y}, hp:1, maxHp:1, radius:25, scale:1, color:'#6d7c8a', strong:false, swing:0, swingT:0, teleT:0, swingAnim:0, hitCd:0, hitFlash:0, face:1, ev:false, guard:null });
+}
+function spawnZakoAt(x, y){
+  var e = { x:x, y:y, vx:0, vy:0, speed:rnd(55,90), walk:rnd(0,6), atkCd:rnd(0.3,0.9), dead:false, fromEdge:{x:x, y:y}, hp:1, maxHp:1, radius:25, scale:1, color:'#6d7c8a', strong:false, swing:0, swingT:0, teleT:0, swingAnim:0, hitCd:0, hitFlash:0, face:1, ev:true, guard:null };
+  enemies.push(e);
+  return e;
+}
+var strongCount = 0, practiceTier = 0;
+function strongSpec(n){
+  if(n===1) return { scale:1.4, hp:2, swing:0, color:'#e65100', label:'大男' };
+  if(n===2) return { scale:1.8, hp:3, swing:0, color:'#8e24aa', label:'巨漢' };
+  if(n===3) return { scale:1.15, hp:2, swing:1, color:'#1565c0', label:'剣士' };
+  if(n===4) return { scale:1.15, hp:3, swing:2, color:'#b71c1c', label:'二刀流' };
+  var combos = [
+    { scale:1.4, hp:3, swing:1, color:'#ad1457', label:'大男剣士' },
+    { scale:1.8, hp:4, swing:1, color:'#4a148c', label:'巨漢剣士' },
+    { scale:1.4, hp:4, swing:2, color:'#880e4f', label:'大男二刀流' },
+    { scale:1.8, hp:5, swing:2, color:'#311b92', label:'巨漢二刀流' }
+  ];
+  var c = combos[(n-5) % combos.length];
+  var extra = Math.floor((n-5) / combos.length);
+  return { scale:c.scale, hp:c.hp + extra, swing:c.swing, color:c.color, label:c.label + (extra>0 ? '・改' : '') };
+}
+function spawnStrong(n, x, y, quiet){
+  var sp = strongSpec(n);
+  if(x===undefined){
+    var side = Math.floor(Math.random()*4);
+    var m = rnd(40, 90);
+    if(side===0){ x = camX - m; y = camY + rnd(0, viewH); }
+    else if(side===1){ x = camX + viewW + m; y = camY + rnd(0, viewH); }
+    else if(side===2){ x = camX + rnd(0, viewW); y = camY - m; }
+    else { x = camX + rnd(0, viewW); y = camY + viewH + m; }
+  }
+  x = clamp(x, 30, WORLD_W-30); y = clamp(y, 44, WORLD_H-16);
+  var e = { x:x, y:y, vx:0, vy:0, speed: sp.scale>=1.4 ? rnd(42,62) : rnd(58,84), walk:rnd(0,6), atkCd:rnd(0.5,1.0), dead:false, fromEdge:{x:x, y:y},
+    hp:sp.hp, maxHp:sp.hp, radius:Math.round(25*sp.scale), scale:sp.scale, color:sp.color, strong:true, tier:n, label:sp.label,
+    swing:sp.swing, swingT:rnd(1.4,2.2), teleT:0, swingAnim:0, hitCd:0, hitFlash:0, face:1, ev:false, guard:null };
+  enemies.push(e);
+  if(!quiet){ flash('⚠️ 強敵出現！ '+sp.label, 900); vibrate(70); }
+  return e;
 }
 function spawnParts(x,y,baseColor,dirx,diry,big){
   var n = big?7:5, i, a, sp;
@@ -177,13 +236,26 @@ function spawnParts(x,y,baseColor,dirx,diry,big){
   }
   for(i=0;i<6;i++){ parts.push({ x:x, y:y-18, vx:rnd(-160,160), vy:rnd(-160,60), rot:0, vr:0, t:0, life:0.4, shape:3, size:rnd(2,5), color:'#c62828' }); }
 }
+function popEl(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function spawnSlash(x, y, ang, c1, c2){ slashes.push({ x:x, y:y, ang:ang, t:0, life:0.22, c1:c1||'#ffffff', c2:c2||'rgba(255,235,59,.55)' }); }
 function killZako(e, dirx, diry){
   if(e.dead) return;
+  if(e.hitCd>0) return;
+  if(e.hp>1){
+    e.hp--; e.hitCd = 0.28; e.hitFlash = 0.18;
+    e.x += dirx*24; e.y += diry*24;
+    spawnParts(e.x, e.y, '#90a4ae', dirx, diry, false);
+    spawnSlash(e.x, e.y-Math.round(24*(e.scale||1)), Math.atan2(diry, dirx));
+    addFloat(e.x, e.y-Math.round(58*(e.scale||1)), 'ガード！ あと'+e.hp, '#ffcc80');
+    vibrate(25);
+    return;
+  }
   e.dead = true; kills++; combo++; comboT = 1.2;
   if(combo>maxCombo) maxCombo = combo;
   addFloat(e.x, e.y-52, '斬！', '#ffeb3b');
   if(combo>=3) addFloat(e.x, e.y-72, combo+'コンボ', '#ff9800');
   spawnParts(e.x, e.y, '#6d7c8a', dirx, diry, false);
+  spawnSlash(e.x, e.y-24, Math.atan2(diry, dirx));
   vibrate(12);
   if(!practice && Math.random()<0.12) spawnItem(e.x, e.y);
 }
@@ -194,13 +266,14 @@ var ITEM_DEFS = {
   yoto1:    { icon:'🗡️', label:'妖刀1' },
   dual:     { icon:'⚔️', label:'二刀流' },
   koban:    { icon:'🪙', label:'用心棒' },
-  shuriken: { icon:'🌀', label:'手裏剣' }
+  shuriken: { icon:'🌀', label:'手裏剣' },
+  rare:     { icon:'🌟', label:'秘剣（仮）' }
 };
 function spawnItem(x, y, forceType){
   var type = forceType;
   if(!type){
     var r = Math.random();
-    type = r<0.24 ? 'heart' : (r<0.44 ? 'yoto1' : (r<0.64 ? 'dual' : (r<0.82 ? 'koban' : 'shuriken')));
+    type = r<0.04 ? 'rare' : (r<0.28 ? 'heart' : (r<0.47 ? 'yoto1' : (r<0.66 ? 'dual' : (r<0.83 ? 'koban' : 'shuriken'))));
   }
   itemsOnField.push({ x:clamp(x, 30, WORLD_W-30), y:clamp(y, 60, WORLD_H-30), type:type, t:0 });
 }
@@ -223,6 +296,9 @@ function applyItem(type, x, y){
       helpers.push({ name:'用心棒', x:player.x-34, y:player.y+16, walk:0 });
       addFloat(px, py, '🪙 用心棒が参上！', '#a5d6a7'); flash('用心棒参上！', 500);
     }
+  } else if(type==='rare'){
+    rareSpin = { t:0, dur:0.7, maxR: Math.hypot(viewW, viewH)/2 + 90, cx: player.x, cy: player.y, r:0, ang:0 };
+    addFloat(px, py, '🌟 秘剣（仮）！ 一周斬撃！', '#fff59d'); flash('🌟 秘剣（仮）！', 700); vibrate(60);
   } else if(type==='shuriken'){
     shurikenT = 6; shurikenTick = 0;
     addFloat(px, py, '🌀 手裏剣！ 6秒', '#80cbc4'); flash('手裏剣！', 500);
@@ -232,6 +308,7 @@ function applyItem(type, x, y){
 function resetEffects(){
   yoto1T = 0; dualT = 0;
   shurikenT = 0; shurikenTick = 0;
+  slashes = []; rareSpin = null;
   shurikens = []; itemsOnField = []; helpers = [];
   for(var i=0;i<dummies.length;i++){ dummies[i].alive = true; dummies[i].respawnT = 0; }
   addFloat(player.x, player.y-84, '🔄 リセット！', '#ffffff');
@@ -241,9 +318,9 @@ function startGame(isPractice){
   practice = !!isPractice;
   playing = true; dragging = false;
   timeRem = 60; elapsed = 0; kills = 0; combo = 0; comboT = 0; maxCombo = 0;
-  spawnT = 0.6; distM = 0;
+  spawnT = 0.6; distM = 0; shownLevel = 1; strongCount = 0; practiceTier = 0; evState = null; party = []; evCount = 0; evTimer = rnd(40, 70);
   enemies = []; parts = []; floats = []; tipTrail = [];
-  itemsOnField = []; helpers = []; posTrail = []; shurikens = [];
+  itemsOnField = []; helpers = []; posTrail = []; shurikens = []; slashes = []; rareSpin = null;
   yoto1T = 0; dualT = 0; shurikenT = 0; shurikenTick = 0; faceX = 0; faceY = -1;
   player.x = WORLD_W/2; player.y = WORLD_H/2; player.px = player.x; player.py = player.y;
   player.hp = 5; player.hurtT = 0; player.vx = 0; player.vy = 0;
@@ -282,6 +359,9 @@ function endGame(kind){
       + '<p>・'+timeTxt+'<br>・最大コンボ：<b>'+maxCombo+'</b><br>・移動距離：<b>'+distM.toFixed(0)+'m</b></p>';
   } else { title = '結果'; body = ''; }
   document.getElementById('resultTitle').textContent = title;
+  if(kind==='dead' || kind==='timeup'){
+    body += '<p>🏅 武勲：<b>'+(bukan>0 ? bukanTitle()+'（救出'+bukan+'回）' : 'まだなし')+'</b><br><span style="font-size:12px;">'+BUKAN_TITLES.map(function(t, i2){ return i2<bukan ? '🏅'+t : '？？？'; }).join('　')+'</span></p>';
+  }
   document.getElementById('resultBody').innerHTML = body;
   document.getElementById('resultOverlay').classList.remove('hidden');
 }
@@ -311,19 +391,107 @@ function bladeCut(tp, hp){
   var i, e;
   for(i=enemies.length-1;i>=0;i--){
     e = enemies[i]; if(e.dead) continue;
-    if(segDist(e.x, e.y-24, hp.x, hp.y, tp.ex, tp.ey) < 25){ killZako(e, bdirx, bdiry); }
+    if(segDist(e.x, e.y-Math.round(24*(e.scale||1)), hp.x, hp.y, tp.ex, tp.ey) < (e.radius||25)){ killZako(e, bdirx, bdiry); }
   }
   for(var ddi=0; ddi<dummies.length; ddi++){
     var ddm = dummies[ddi];
     if(ddm.alive && segDist(ddm.x, ddm.y-24, hp.x, hp.y, tp.ex, tp.ey) < 26){
       ddm.alive = false; ddm.respawnT = 1.5; kills++; combo++; comboT = 1.2; if(combo>maxCombo) maxCombo = combo;
       spawnParts(ddm.x, ddm.y, '#d7a94a', bdirx, bdiry, false);
+      spawnSlash(ddm.x, ddm.y-24, Math.atan2(bdiry, bdirx));
       addFloat(ddm.x, ddm.y-56, '人形斬り！', '#ffe082'); vibrate(12);
       if(practice && Math.random()<0.25) spawnItem(ddm.x, ddm.y);
     }
   }
 }
 
+function hurtPlayer(){
+  if(practice) return false;
+  if(helpers.length>0){
+    var hf = helpers.shift();
+    spawnParts(hf.x, hf.y, '#558b2f', 0, -1, false);
+    addFloat(player.x, player.y-92, '用心棒が身代わり！', '#a5d6a7'); vibrate(25);
+    return false;
+  }
+  player.hp--; player.hurtT = 0.35; vibrate(40);
+  addFloat(player.x, player.y-78, '斬られた！', '#ff5252');
+  if(player.hp<=0){ endGame('dead'); return true; }
+  return false;
+}
+function enemySwing(e){
+  e.swingAnim = 0.22;
+  var ang = Math.atan2((player.y-24) - (e.y-30), player.x - e.x);
+  spawnSlash(e.x + Math.cos(ang)*34, e.y-30 + Math.sin(ang)*34, ang, '#ff5252', 'rgba(255,82,82,.45)');
+  var range = (e.swing===2 ? 122 : 108) * (e.scale||1);
+  if(dist(e.x, e.y, player.x, player.y) < range){ hurtPlayer(); }
+}
+var BUKAN_TITLES = ['初陣の武勲','姫の盾','街道の守り手','鬼切りの太刀','一騎当千','姫の剣聖','天下の守護者','鬼神','軍神','伝説の将軍'];
+function bukanTitle(){ if(bukan<=0) return '―'; return BUKAN_TITLES[Math.min(bukan, BUKAN_TITLES.length)-1]; }
+var evState = null, evCount = 0, evTimer = 55, party = [];
+function startEvent(){
+  evCount++;
+  var x = player.x, y = player.y, tries = 0;
+  while(tries<40){ x = rnd(140, WORLD_W-140); y = rnd(160, WORLD_H-120); if(dist(x, y, player.x, player.y) >= 700) break; tries++; }
+  party = [
+    { x:x, y:y, kind:'princess', label:'👸 姫', kimono:'#e91e63' },
+    { x:x-36, y:y+18, kind:'maid', label:'侍女', kimono:'#f8bbd0' },
+    { x:x+36, y:y+18, kind:'maid', label:'侍女', kimono:'#90caf9' }
+  ];
+  var n = evCount;
+  var zakoN = Math.min(4 + n*2, 16), zi;
+  for(zi=0; zi<zakoN; zi++){
+    var a = zi/zakoN*Math.PI*2, rr = rnd(58, 105);
+    var ze = spawnZakoAt(x + Math.cos(a)*rr, y + Math.sin(a)*rr);
+    ze.guard = { x:x, y:y, ox: Math.cos(a)*rr, oy: Math.sin(a)*rr };
+  }
+  var strongN = Math.min(1 + Math.floor((n-1)/2), 4), si3;
+  for(si3=0; si3<strongN; si3++){
+    var sa = si3/strongN*Math.PI*2 + 0.7;
+    var se = spawnStrong(Math.max(1, n - si3), x + Math.cos(sa)*82, y + Math.sin(sa)*82, true);
+    se.ev = true; se.guard = { x:x, y:y, ox: Math.cos(sa)*82, oy: Math.sin(sa)*82 };
+  }
+  evState = { phase:'reach', t:30, x:x, y:y, n:n };
+  flash('👸 お姫様が襲われている！ 助けに行こう！', 1600);
+  vibrate(90);
+}
+function evLeft(){ var c = 0; for(var i=0;i<enemies.length;i++) if(enemies[i].ev && !enemies[i].dead) c++; return c; }
+function endEventCleanup(){
+  enemies = enemies.filter(function(e){ return !e.ev; });
+  party = [];
+  evState = null;
+  evTimer = rnd(50, 90);
+}
+function updateEvent(dt){
+  if(practice) return;
+  if(!evState){
+    evTimer -= dt;
+    if(evTimer<=0) startEvent();
+    return;
+  }
+  if(evState.phase==='reach'){
+    evState.t -= dt;
+    if(dist(player.x, player.y, evState.x, evState.y) < 130){
+      evState.phase = 'battle';
+      flash('⚔️ 姫を守れ！ 集団を斬り倒そう！', 1300);
+      vibrate(60);
+    } else if(evState.t<=0){
+      addFloat(evState.x, evState.y-70, '姫は逃げ延びた…', '#b0bec5');
+      flash('姫は逃げ延びた…（イベント終了）', 1200);
+      endEventCleanup();
+    }
+  } else if(evState.phase==='battle'){
+    if(evLeft()===0){
+      evState.phase = 'clear'; evState.t = 2.5;
+      bukan++; saveSettings();
+      flash('🎉 姫を救出した！ 武勲「'+bukanTitle()+'」', 1800);
+      addFloat(evState.x, evState.y-84, '💐 ありがとう！', '#f48fb1');
+      vibrate(100);
+    }
+  } else if(evState.phase==='clear'){
+    evState.t -= dt;
+    if(evState.t<=0) endEventCleanup();
+  }
+}
 function update(dt){
   elapsed += dt;
   if(!practice && limitOn){
@@ -334,6 +502,18 @@ function update(dt){
   if(player.hurtT>0) player.hurtT-=dt;
   if(yoto1T>0) yoto1T-=dt;
   if(dualT>0) dualT-=dt;
+
+  // rare item: sword revolves once around the player, slash ring expands from the center
+  if(rareSpin){
+    rareSpin.cx = player.x; rareSpin.cy = player.y;
+    rareSpin.t += dt;
+    var rp = Math.min(1, rareSpin.t / rareSpin.dur);
+    var rr = rareSpin.maxR * (1 - Math.pow(1-rp, 2));
+    rareSpin.r = rr; rareSpin.ang = rp * Math.PI * 2;
+    for(var ri=enemies.length-1; ri>=0; ri--){ var re = enemies[ri]; if(!re.dead && dist(rareSpin.cx, rareSpin.cy, re.x, re.y-24) <= rr){ var ra = Math.atan2(re.y-24-rareSpin.cy, re.x-rareSpin.cx); killZako(re, Math.cos(ra), Math.sin(ra)); } }
+    for(var rd=0; rd<dummies.length; rd++){ var rdm = dummies[rd]; if(rdm.alive && dist(rareSpin.cx, rareSpin.cy, rdm.x, rdm.y-24) <= rr){ rdm.alive=false; rdm.respawnT=1.5; kills++; combo++; comboT=1.2; if(combo>maxCombo) maxCombo=combo; var rda = Math.atan2(rdm.y-24-rareSpin.cy, rdm.x-rareSpin.cx); spawnParts(rdm.x, rdm.y, '#d7a94a', Math.cos(rda), Math.sin(rda), true); spawnSlash(rdm.x, rdm.y-24, rda); addFloat(rdm.x, rdm.y-56, '秘剣ヒット！', '#fff59d'); if(practice && Math.random()<0.25) spawnItem(rdm.x, rdm.y); } }
+    if(rp>=1) rareSpin = null;
+  }
 
   // shuriken auto-throw toward facing
   if(shurikenT>0){
@@ -411,13 +591,19 @@ function update(dt){
   }
   enemies = enemies.filter(function(en){ return !en.dead; });
 
-  // spawning (main mode only)
+  // spawning (main mode only): danger level rises every 12s -> more enemies from outside the screen, faster
   if(!practice){
+    var sCap = kills>=1000 ? 2 : 1;
+    var sAlive = 0; for(var sc2=0; sc2<enemies.length; sc2++) if(enemies[sc2].strong && !enemies[sc2].dead && !enemies[sc2].ev) sAlive++;
+    if(Math.floor(kills/50) > strongCount && sAlive < sCap){ strongCount++; spawnStrong(strongCount); }
+    var lv = dangerLevel();
+    if(lv > shownLevel){ shownLevel = lv; flash('⚠️ 危険度アップ！ Lv'+lv, 700); addFloat(player.x, player.y-96, '敵が増えてくる…！', '#ffab91'); vibrate(40); }
     spawnT -= dt;
-    var maxAlive = Math.min(12, 6 + Math.floor(elapsed/15));
+    var maxAlive = Math.min(26, 5 + lv*2);
     if(spawnT<=0 && enemies.length < maxAlive){
-      spawnZako();
-      spawnT = Math.max(0.7, 1.6 - elapsed*0.008);
+      var nSpawn = (lv>=5 ? 2 : 1);
+      for(var sn=0; sn<nSpawn && enemies.length < maxAlive; sn++) spawnZako();
+      spawnT = Math.max(0.35, 1.5 - lv*0.12);
     }
   }
 
@@ -425,20 +611,33 @@ function update(dt){
   for(var i2=0;i2<enemies.length;i2++){
     var e2 = enemies[i2];
     var ddx = player.x-e2.x, ddy = player.y-e2.y, dd = Math.sqrt(ddx*ddx+ddy*ddy)||1;
-    e2.x += ddx/dd*e2.speed*dt; e2.y += ddy/dd*e2.speed*dt;
+    if(e2.guard){
+      var gx2 = e2.guard.x + e2.guard.ox, gy2 = e2.guard.y + e2.guard.oy;
+      var gdx = gx2-e2.x, gdy = gy2-e2.y, gd = Math.sqrt(gdx*gdx+gdy*gdy)||1;
+      if(gd>8){ e2.x += gdx/gd*e2.speed*0.7*dt; e2.y += gdy/gd*e2.speed*0.7*dt; }
+      var pdx = player.x-e2.guard.x, pdy = player.y-e2.guard.y;
+      if(Math.sqrt(pdx*pdx+pdy*pdy) < 220) e2.guard = null;
+    } else {
+      e2.x += ddx/dd*e2.speed*dt; e2.y += ddy/dd*e2.speed*dt;
+    }
     e2.x = clamp(e2.x, 16, WORLD_W-16); e2.y = clamp(e2.y, 40, WORLD_H-10);
     e2.walk += dt*7;
     if(e2.atkCd>0) e2.atkCd-=dt;
     if(dd<36 && e2.atkCd<=0){
       e2.atkCd = 1.1;
-      if(helpers.length>0){
-        var hf = helpers.shift();
-        spawnParts(hf.x, hf.y, '#558b2f', 0, -1, false);
-        addFloat(player.x, player.y-92, '用心棒が身代わり！', '#a5d6a7'); vibrate(25);
-      } else {
-        player.hp--; player.hurtT = 0.35; vibrate(40);
-        addFloat(player.x, player.y-78, '斬られた！', '#ff5252');
-        if(player.hp<=0){ endGame('dead'); return; }
+      if(hurtPlayer()) return;
+    }
+    if(e2.hitCd>0) e2.hitCd-=dt;
+    if(e2.hitFlash>0) e2.hitFlash-=dt;
+    e2.face = (player.x >= e2.x) ? 1 : -1;
+    if(e2.swing){
+      if(e2.teleT>0){
+        e2.teleT -= dt;
+        if(e2.teleT<=0) enemySwing(e2);
+      } else if(e2.swingAnim>0){ e2.swingAnim -= dt; }
+      else {
+        e2.swingT -= dt;
+        if(e2.swingT<=0 && dd<160){ e2.teleT = 0.5; e2.swingT = rnd(2.0, 3.0); }
       }
     }
   }
@@ -447,15 +646,29 @@ function update(dt){
   for(var di=0; di<dummies.length; di++){ var dm=dummies[di]; if(!dm.alive){ dm.respawnT-=dt; if(dm.respawnT<=0) dm.alive=true; } }
 
   // parts & floats
+  for(var si=slashes.length-1; si>=0; si--){ slashes[si].t+=dt; if(slashes[si].t>slashes[si].life) slashes.splice(si,1); }
   for(var pi=parts.length-1; pi>=0; pi--){ var p=parts[pi]; p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy=p.vy*0.94+220*dt; p.rot+=p.vr*dt; if(p.t>p.life) parts.splice(pi,1); }
   for(var fi=floats.length-1; fi>=0; fi--){ var f=floats[fi]; f.t+=dt; f.y-=34*dt; if(f.t>f.life) floats.splice(fi,1); }
+
+  updateEvent(dt);
 
   // HUD
   var tv = document.getElementById('timeVal');
   if(practice){ tv.textContent = '∞'; tv.className = 'val'; }
   else if(limitOn){ tv.textContent = Math.ceil(timeRem); tv.className = 'val'+(timeRem<10.5?' danger':''); }
   else { tv.textContent = Math.floor(elapsed)+'s'; tv.className = 'val'; }
-  document.getElementById('killVal').textContent = kills;
+  var kv = document.getElementById('killVal');
+  if(kv.textContent !== String(kills)){ kv.textContent = kills; popEl(kv); }
+  document.getElementById('lvVal').textContent = practice ? '―' : 'Lv'+dangerLevel();
+  var evv = document.getElementById('enemyVal');
+  if(evv.textContent !== String(enemies.length)){ evv.textContent = enemies.length; popEl(evv); }
+  evv.classList.toggle('hot', enemies.length>=15);
+  document.getElementById('bukanVal').textContent = bukan>0 ? bukanTitle() : '―';
+  var eb = document.getElementById('evBanner');
+  if(evState && evState.phase==='reach'){ eb.style.display = 'block'; eb.textContent = '👸 姫まで '+Math.round(dist(player.x, player.y, evState.x, evState.y)/10)+'m（あと '+Math.ceil(evState.t)+'秒）'; }
+  else if(evState && evState.phase==='battle'){ eb.style.display = 'block'; eb.textContent = '⚔️ 姫を守れ！ 残り '+evLeft()+'体'; }
+  else if(evState && evState.phase==='clear'){ eb.style.display = 'block'; eb.textContent = '🎉 救出成功！ 武勲「'+bukanTitle()+'」'; }
+  else eb.style.display = 'none';
   document.getElementById('distVal').textContent = distM.toFixed(0)+'m';
   var tb = document.getElementById('timeBar');
   if(practice || !limitOn){ tb.style.width = '100%'; tb.style.background = '#66bb6a'; }
@@ -497,6 +710,28 @@ function drawBlade(hp, tp, mainBlade){
   }
 }
 
+function drawOneSword(x, y, ang, len){
+  ctx.strokeStyle='#eceff1'; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+Math.cos(ang)*len, y+Math.sin(ang)*len); ctx.stroke();
+  ctx.strokeStyle='#8d6e00'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x-Math.cos(ang)*7, y-Math.sin(ang)*7); ctx.stroke();
+}
+function drawEnemySword(e){
+  var sc = e.scale||1, f = e.face||1;
+  var hx = e.x + f*12*sc, hy = e.y - 38*sc;
+  var ang;
+  if(e.teleT>0) ang = f===1 ? -1.9 : Math.PI+1.9;
+  else if(e.swingAnim>0){ var pr = 1 - e.swingAnim/0.22; ang = f===1 ? -1.9 + pr*2.7 : Math.PI+1.9 - pr*2.7; }
+  else ang = f===1 ? 0.55 : Math.PI-0.55;
+  drawOneSword(hx, hy, ang, 36*sc);
+  if(e.swing===2){
+    var ang2;
+    if(e.teleT>0) ang2 = f===1 ? -1.3 : Math.PI+1.3;
+    else if(e.swingAnim>0) ang2 = ang - 0.8*f;
+    else ang2 = f===1 ? 1.15 : Math.PI-1.15;
+    drawOneSword(e.x - f*12*sc, hy, ang2, 32*sc);
+  }
+}
 function render(){
   ctx.clearRect(0,0,viewW,viewH);
   ctx.save();
@@ -536,6 +771,7 @@ function render(){
     var itm = itemsOnField[ii2]; var bobY = Math.sin(elapsed*5+ii2)*3;
     var blink = itm.t>7 ? (Math.floor(elapsed*6)%2===0) : true;
     if(!blink) continue;
+    if(itm.type==='rare'){ ctx.fillStyle='rgba(255,213,79,'+(0.35+0.25*Math.sin(elapsed*8))+')'; ctx.beginPath(); ctx.arc(itm.x, itm.y-14+bobY, 25, 0, 7); ctx.fill(); }
     ctx.fillStyle='rgba(255,255,255,.88)'; ctx.beginPath(); ctx.arc(itm.x, itm.y-14+bobY, 17, 0, 7); ctx.fill();
     ctx.strokeStyle='#c62828'; ctx.lineWidth=2; ctx.stroke();
     ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.fillText(ITEM_DEFS[itm.type].icon, itm.x, itm.y-8+bobY);
@@ -547,12 +783,17 @@ function render(){
   for(i=0;i<dummies.length;i++) if(dummies[i].alive) figs.push({y:dummies[i].y, kind:'dummy', o:dummies[i]});
   for(i=0;i<helpers.length;i++) figs.push({y:helpers[i].y, kind:'helper', o:helpers[i]});
   for(i=0;i<enemies.length;i++) figs.push({y:enemies[i].y, kind:'zako', o:enemies[i]});
+  for(i=0;i<party.length;i++) figs.push({y:party[i].y, kind:'party', o:party[i]});
   figs.push({y:player.y, kind:'player', o:player});
   figs.sort(function(a,b){ return a.y-b.y; });
   var h = handPos(), h2 = hand2Pos();
   for(i=0;i<figs.length;i++){
     var fg = figs[i];
-    if(fg.kind==='dummy'){
+    if(fg.kind==='party'){
+      var pm = fg.o;
+      drawFigure(pm.x, pm.y, pm.kind==='princess' ? 1.0 : 0.9, pm.kimono, '#ffe0bd', {walk:0, moving:0});
+      ctx.fillStyle = pm.kind==='princess' ? '#ad1457' : '#607d8b'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText(pm.label, pm.x, pm.y-78);
+    } else if(fg.kind==='dummy'){
       drawFigure(fg.o.x, fg.o.y, 0.95, '#c9a227', '#e8dcc0', {walk:0, moving:0});
       ctx.fillStyle='#6d4c41'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText('人形', fg.o.x, fg.o.y-80);
     } else if(fg.kind==='helper'){
@@ -560,8 +801,17 @@ function render(){
       ctx.fillStyle='#2e7d32'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText('用心棒', fg.o.x, fg.o.y-76);
     } else if(fg.kind==='zako'){
       var e = fg.o;
-      drawFigure(e.x, e.y, 0.92, '#6d7c8a', '#f2c894', {walk:e.walk, moving:60});
-      ctx.strokeStyle='#37474f'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(e.x+8,e.y-34); ctx.lineTo(e.x+(player.x>e.x?20:-20), e.y-22); ctx.stroke();
+      var esc = e.scale||1;
+      drawFigure(e.x, e.y, 0.92*esc, e.hitFlash>0 ? '#ffffff' : (e.color||'#6d7c8a'), '#f2c894', {walk:e.walk, moving:60});
+      if(e.strong && e.swing){ drawEnemySword(e); }
+      else { ctx.strokeStyle='#37474f'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(e.x+8*esc,e.y-34*esc); ctx.lineTo(e.x+(player.x>e.x?20:-20)*esc, e.y-22*esc); ctx.stroke(); }
+      if(e.strong){
+        var hy3 = e.y - 88*esc;
+        ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+        ctx.fillStyle='#ffeb3b'; ctx.fillText('👹'+e.label, e.x, hy3-10);
+        for(var hpi=0; hpi<e.maxHp; hpi++){ ctx.fillStyle = hpi<e.hp ? '#ff5252' : 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(e.x + (hpi-(e.maxHp-1)/2)*13, hy3, 4.5, 0, 7); ctx.fill(); }
+        if(e.teleT>0){ ctx.font='bold 24px sans-serif'; ctx.fillStyle='#ff5252'; ctx.fillText('！', e.x, e.y - 106*esc); }
+      }
     } else {
       if(player.hurtT>0 && Math.floor(elapsed*16)%2===0){ /* flicker */ }
       else drawFigure(player.x, player.y, 1.05, '#1565c0', '#f2c894', {walk:player.walk, moving:spdOf()});
@@ -569,6 +819,32 @@ function render(){
       if(dualT>0) drawBlade(h2, tip2, false);
       drawBlade(h, tip, true);
     }
+  }
+  // slash effects (on cut)
+  for(i=0;i<slashes.length;i++){
+    var sl = slashes[i], sp2 = sl.t/sl.life;
+    ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.ang);
+    ctx.globalAlpha = 1-sp2;
+    ctx.strokeStyle=sl.c1; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(0, 0, 16+sp2*30, -1.0, 1.0); ctx.stroke();
+    ctx.strokeStyle=sl.c2; ctx.lineWidth=9;
+    ctx.beginPath(); ctx.arc(0, 0, 16+sp2*30, -1.0, 1.0); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  // rare spin: expanding ring + revolving blade
+  if(rareSpin){
+    ctx.save();
+    ctx.strokeStyle='#fff59d'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(rareSpin.cx, rareSpin.cy, rareSpin.r||0, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(255,245,157,.35)'; ctx.lineWidth=13;
+    ctx.beginPath(); ctx.arc(rareSpin.cx, rareSpin.cy, rareSpin.r||0, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    var ba2 = rareSpin.ang || 0;
+    ctx.save(); ctx.translate(rareSpin.cx + Math.cos(ba2)*72, rareSpin.cy + Math.sin(ba2)*72); ctx.rotate(ba2 + Math.PI/2);
+    ctx.fillStyle='#ffe082'; ctx.fillRect(-3, -54, 6, 54);
+    ctx.fillStyle='#fff8e1'; ctx.fillRect(-1.5, -54, 3, 54);
+    ctx.restore();
   }
   // shurikens
   for(i=0;i<shurikens.length;i++){
@@ -601,6 +877,7 @@ function render(){
   for(mi=0; mi<itemsOnField.length; mi++){ ctx.fillRect(mapX+itemsOnField[mi].x*sx-1.5, mapY+itemsOnField[mi].y*sy-1.5, 3, 3); }
   ctx.fillStyle = '#ff5252';
   for(mi=0; mi<enemies.length; mi++){ ctx.beginPath(); ctx.arc(mapX+enemies[mi].x*sx, mapY+enemies[mi].y*sy, 2.2, 0, 7); ctx.fill(); }
+  if(evState){ ctx.fillStyle = '#e91e63'; ctx.beginPath(); ctx.arc(mapX+evState.x*sx, mapY+evState.y*sy, 3.8, 0, 7); ctx.fill(); ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(mapX+evState.x*sx, mapY+evState.y*sy, 3.8, 0, 7); ctx.stroke(); }
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mapX+player.x*sx, mapY+player.y*sy, 3.2, 0, 7); ctx.fill();
   ctx.strokeStyle = '#1565c0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(mapX+player.x*sx, mapY+player.y*sy, 3.2, 0, 7); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('全体マップ', mapX+3, mapY+10);
@@ -614,6 +891,18 @@ function render(){
     if(helpers.length>0){ ctx.fillStyle='#a5d6a7'; ctx.fillText('🪙用心棒 ×'+helpers.length, 10, ey); ey+=18; }
   }
   if(playing && !practice && limitOn && timeRem<10.5){ ctx.strokeStyle='rgba(255,0,0,'+(0.35+0.3*Math.sin(elapsed*8))+')'; ctx.lineWidth=8; ctx.strokeRect(4,4,viewW-8,viewH-8); }
+  if(evState && evState.phase!=='clear'){
+    var esx = evState.x - camX, esy = evState.y - camY;
+    if(esx<-10 || esx>viewW+10 || esy<-10 || esy>viewH+10){
+      var eang = Math.atan2(esy - viewH/2, esx - viewW/2);
+      var eax = clamp(esx, 30, viewW-30), eay = clamp(esy, 96, viewH-40);
+      ctx.save(); ctx.translate(eax, eay); ctx.rotate(eang);
+      ctx.fillStyle = '#e91e63'; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-9, -10); ctx.lineTo(-9, 10); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e91e63';
+      ctx.fillText('👸 ' + Math.round(dist(player.x, player.y, evState.x, evState.y)/10) + 'm', eax, eay - 17);
+    }
+  }
 }
 function spdOf(){ return Math.sqrt(player.vx*player.vx+player.vy*player.vy); }
 
@@ -657,6 +946,7 @@ function markCtrl(){
 }
 function setCtrl(v){
   ctrlDist = v;
+  saveSettings();
   placeTip(tip, handPos());
   placeTip(tip2, hand2Pos());
   markCtrl();
@@ -665,6 +955,7 @@ function setCtrl(v){
 }
 function setLimit(on){
   limitOn = on;
+  saveSettings();
   document.getElementById('btnLimit').textContent = on ? '⏱️ 制限時間：ON（60秒）' : '⏱️ 制限時間：OFF（無制限）';
 }
 document.getElementById('btnStart').addEventListener('click', function(){ startGame(false); });
@@ -678,6 +969,8 @@ document.getElementById('btnPYoto1').addEventListener('click', function(){ apply
 document.getElementById('btnPDual').addEventListener('click', function(){ applyItem('dual'); });
 document.getElementById('btnPKoban').addEventListener('click', function(){ applyItem('koban'); });
 document.getElementById('btnPShuriken').addEventListener('click', function(){ applyItem('shuriken'); });
+document.getElementById('btnPRare').addEventListener('click', function(){ applyItem('rare'); });
+document.getElementById('btnPStrong').addEventListener('click', function(){ practiceTier++; spawnStrong(practiceTier); });
 document.getElementById('btnPReset').addEventListener('click', function(){ resetEffects(); });
 document.getElementById('ctrlSlider').addEventListener('input', function(){ setCtrl(parseInt(this.value, 10)); });
 document.getElementById('btnC98').addEventListener('click', function(){ setCtrl(98); });
@@ -687,7 +980,8 @@ document.getElementById('btnC35').addEventListener('click', function(){ setCtrl(
 try {
   resize();
   snapCam();
-  markCtrl();
+  setCtrl(ctrlDist);
+  setLimit(limitOn);
   document.getElementById('ready').textContent = '✅ 準備OK';
   requestAnimationFrame(loop);
 } catch(err) {
@@ -699,11 +993,18 @@ window.__wide = { start: function(){ startGame(false); }, startPractice: functio
   spawnItemAt: function(x,y,t){ spawnItem(x,y,t); },
   state: function(){ return { playing:playing, practice:practice, limitOn:limitOn, kills:kills, elapsed:elapsed, timeRem:timeRem,
     hp:player.hp, px:player.x, py:player.y, camX:camX, camY:camY, enemies:enemies.length, dummiesAlive:dummies.filter(function(d){return d.alive;}).length,
+    evPhase: evState ? evState.phase : null, evLeft: evLeft(), evCount: evCount, bukan: bukan, evX: evState ? evState.x : 0, evY: evState ? evState.y : 0,
+    strongAlive: enemies.filter(function(q){ return q.strong && !q.dead; }).length, strongCount: strongCount,
+    level: dangerLevel(), maxAlive: Math.min(26, 5 + dangerLevel()*2),
     tipSpeed:tip.speed, tip2Speed:tip2.speed, distM:distM, maxCombo:maxCombo,
     yoto1T:yoto1T, dualT:dualT, shurikenT:shurikenT, helpers:helpers.length,
-    shurikens:shurikens.length, items:itemsOnField.length,
+    shurikens:shurikens.length, items:itemsOnField.length, slashes:slashes.length, rareActive:!!rareSpin,
     bladeLenNow: dist(handPos().x, handPos().y, tip.ex, tip.ey), ctrlDist:ctrlDist, ctrlDistNow: dist(handPos().x, handPos().y, tip.x, tip.y), endSpeed:tip.endSpeed, faceX:faceX, faceY:faceY,
     itemBarVisible: document.getElementById('itemBar').style.display }; },
+  setKills: function(n){ kills = n; }, spawnStrong: spawnStrong,
+  forceEvent: function(){ if(!practice && !evState) startEvent(); },
+  setEvTime: function(sec){ if(evState) evState.t = sec; },
+  hitEnemy: function(e){ if(e && !e.dead){ e.hitCd = 0; killZako(e, 1, 0); } },
   setPlayerGoal: function(x,y){ player.px = x; player.py = y; },
   dragOn: function(){ dragging = true; playerStart = {x:player.x, y:player.y}; },
   dragOff: ptrEnd,
