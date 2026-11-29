@@ -61,6 +61,7 @@ if (iframe) {
 //==========
 // Icons
 function loadIcons(path){
+	console.log("loadIcons:", path);
 	// Axios
 	loadAxios(path, json=>{
 		console.log(json);
