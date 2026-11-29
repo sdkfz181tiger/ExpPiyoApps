@@ -23,7 +23,25 @@ const app = Vue.createApp({
 
 		// Icons
 		loadAxios("./contents/nkgc/template/games/data.json", json=>{
-			console.log(json);
+			const tbody = document.querySelector("#nkgc-icons tbody");
+			json.forEach((item, index) => {
+				if (index % 4 === 0) {
+					const tr = document.createElement("tr");
+					tbody.appendChild(tr);
+				}
+				const tr = tbody.lastElementChild;
+				const td = document.createElement("td");
+				td.className = "pb-1";
+				td.innerHTML = `
+					<a class="btn btn-light btn-lg mx-2"
+					   href="./contents/nkgc/template/index.html?id=${item.id}">
+						<i class="bi-github" role="img"></i>
+					</a><br>
+					<small>${item.title}</small>
+				`;
+				tr.appendChild(td);
+			});
+
 		}, (err)=>{
 			showToast("Error", "0 min ago", "通信エラーです");
 		});
