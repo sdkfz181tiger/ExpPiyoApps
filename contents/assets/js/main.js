@@ -44,13 +44,13 @@ app.component("imobile", {
 		});
 
 		// Axios
-		loadAxios("./contents/assets/imobile.json", json=>{
-			const type = (this.isMobile())?"sp":"pc";
-			const params = json[this.ad][type];
-			this.loadBanner(params["pid"], params["mid"], params["asid"]);
-		}, (err)=>{
-			showToast("Error", "0 min ago", "通信エラーです");
-		});
+		// loadAxios("./contents/assets/imobile.json", json=>{
+		// 	const type = (this.isMobile())?"sp":"pc";
+		// 	const params = json[this.ad][type];
+		// 	this.loadBanner(params["pid"], params["mid"], params["asid"]);
+		// }, (err)=>{
+		// 	showToast("Error", "0 min ago", "通信エラーです");
+		// });
 	},
 	methods:{
 		isMobile(){
