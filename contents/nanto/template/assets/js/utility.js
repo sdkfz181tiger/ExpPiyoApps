@@ -59,6 +59,17 @@ if (iframe) {
 }
 
 //==========
+// Icons
+function loadIcons(path){
+	// Axios
+	loadAxios(path, json=>{
+		console.log(json);
+	}, (err)=>{
+		showToast("Error", "0 min ago", "通信エラーです");
+	});
+}
+
+//==========
 // Modal
 const btnModal = document.getElementById("btn_modal");
 btnModal.addEventListener("click", ()=>{
