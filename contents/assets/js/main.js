@@ -37,11 +37,11 @@ app.component("imobile", {
 	},
 	mounted(){
 		// Icons
-		// loadAxios("./contents/nanto/template/games/data.json", json=>{
-		// 	print(json);
-		// }, (err)=>{
-		// 	showToast("Error", "0 min ago", "通信エラーです");
-		// });
+		loadAxios("./contents/nanto/template/games/data.json", json=>{
+			print(json);
+		}, (err)=>{
+			showToast("Error", "0 min ago", "通信エラーです");
+		});
 
 		// Axios
 		loadAxios("./contents/assets/imobile.json", json=>{

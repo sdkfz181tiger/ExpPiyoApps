@@ -72,7 +72,7 @@ function popToast(title, sub, msg, autohide=true){
 //==========
 // Axios
 function loadAxios(url, onSuccess, onError){
-	const option = {responseType: "blob"};
+	const option = {responseType: "json"};
 	axios.get(url, option).then(res=>{
 		res.data.text().then(str=>{
 			onSuccess(JSON.parse(str));
