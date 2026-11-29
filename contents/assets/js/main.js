@@ -37,7 +37,7 @@ app.component("imobile", {
 	},
 	mounted(){
 		// Icons
-		loadAxios("./contents/nanto/template/game/data.json", json=>{
+		loadAxios("./contents/nanto/template/games/data.json", json=>{
 			print(json);
 		}, (err)=>{
 			showToast("Error", "0 min ago", "通信エラーです");
