@@ -20,6 +20,13 @@ const app = Vue.createApp({
 	mounted(){
 		console.log("mounted!!");
 		this.changeMode(MODE_TITLE);
+
+		// Icons
+		loadAxios("./contents/nkgc/template/games/data.json", json=>{
+			console.log(json);
+		}, (err)=>{
+			showToast("Error", "0 min ago", "通信エラーです");
+		});
 	},
 	methods:{
 		changeMode(mode){
@@ -36,13 +43,6 @@ app.component("imobile", {
 		console.log("created");
 	},
 	mounted(){
-		// Icons
-		loadAxios("./contents/nkgc/template/games/data.json", json=>{
-			console.log(json);
-		}, (err)=>{
-			showToast("Error", "0 min ago", "通信エラーです");
-		});
-
 		// Axios
 		loadAxios("./contents/assets/imobile.json", json=>{
 			const type = (this.isMobile())?"sp":"pc";
