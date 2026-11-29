@@ -25,8 +25,8 @@ const app = Vue.createApp({
 		loadAxios("./contents/nkgc/template/games/data.json", json=>{
 
 			const tbody = document.querySelector("#nkgc-icons tbody");
-			json["data"].reverse().forEach((item, index) => {
-				if (index % 4 === 0) {
+			json["data"].reverse().forEach((item, index)=>{
+				if(index % 4 === 0){
 					const tr = document.createElement("tr");
 					tbody.appendChild(tr);
 				}
