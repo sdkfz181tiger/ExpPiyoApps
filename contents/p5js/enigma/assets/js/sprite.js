@@ -1,4 +1,4 @@
-console.log("sprite.js!!");
+console.log("sprite.js");
 
 //==========
 // ImgLoader

@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const FONT_SIZE = 28;
 const CANVAS_W  = 320;// 480
@@ -97,7 +97,7 @@ function checkTiles(){
 function mineSweep(r, c){
 	// Minesweeper
 	if(!mMng.sweep(r, c)){
-		console.log("CONTINUE!!");
+		console.log("CONTINUE");
 		for(let t=0; t<tiles.length; t++){
 			let r = Math.floor(t / MS_GRIDS);
 			let c = Math.floor(t % MS_GRIDS);
@@ -107,7 +107,7 @@ function mineSweep(r, c){
 			}
 		}
 	}else{
-		console.log("GAME OVER!!");
+		console.log("GAME OVER");
 		let t = r * MS_GRIDS + c;
 		tiles[t].open();
 	}

@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const FONT_SIZE = 28;
 const CANVAS_W  = 320;// 480

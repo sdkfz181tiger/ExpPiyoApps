@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const KEY_STORAGE  = "camdetector";
 
@@ -19,10 +19,10 @@ const app = Vue.createApp({
 		return myData;
 	},
 	created(){
-		console.log("created!!");
+		console.log("created");
 	},
 	mounted(){
-		console.log("mounted!!");
+		console.log("mounted");
 		// Offcanvas
 		const elemOff = document.getElementById("myOffcanvas");
 		this.myOffcanvas = new bootstrap.Offcanvas(elemOff);
@@ -119,7 +119,7 @@ app.component("webcam", {
 		}
 	},
 	mounted(){
-		console.log("Component is mounted!!");
+		console.log("Component is mounted");
 		this.init();// init
 	},
 	emits: ["on-detected"],// Important

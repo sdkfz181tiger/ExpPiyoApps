@@ -1,4 +1,4 @@
-console.log("utility.js!!");
+console.log("utility.js");
 
 //==========
 // ServiceWorker
@@ -66,7 +66,7 @@ const API_WEATHER = "https://www.jma.go.jp/bosai/forecast/data/forecast/";
 const API_ICON    = "https://www.jma.go.jp/bosai/forecast/img/";
 
 function loadGeo(){
-	//console.log("loadGeo!!");
+	//console.log("loadGeo");
 	return new Promise((resolve, reject)=>{
 		navigator.geolocation.getCurrentPosition(resolve, reject);
 	});

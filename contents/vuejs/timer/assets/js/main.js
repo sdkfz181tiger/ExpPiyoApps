@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const KEY_STORAGE  = "timer";
 
@@ -26,10 +26,10 @@ const app = Vue.createApp({
 		return myData;
 	},
 	created(){
-		console.log("created!!");
+		console.log("created");
 	},
 	mounted(){
-		console.log("mounted!!");
+		console.log("mounted");
 		// Offcanvas
 		const elemOff = document.getElementById("myOffcanvas");
 		this.myOffcanvas = new bootstrap.Offcanvas(elemOff);
@@ -39,7 +39,7 @@ const app = Vue.createApp({
 		// Sound
 		const elemSound = document.getElementById("switchSound");
 		if(myHowl.isActive()){
-			console.log("Active!!");
+			console.log("Active");
 			elemSound.setAttribute("checked", "checked");
 		}
 		// Axios
@@ -108,7 +108,7 @@ const app = Vue.createApp({
 			this.resetMillis();
 			this.calcMillis();
 			this.clickStop();
-			showToast("Timer", "0 min ago.", "Hi, it's time!!");
+			showToast("Timer", "0 min ago.", "Hi, it's time");
 		},
 		resetMillis(){
 			console.log("resetMillis");

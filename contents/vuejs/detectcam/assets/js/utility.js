@@ -1,4 +1,4 @@
-console.log("utility.js!!");
+console.log("utility.js");
 
 //==========
 // ServiceWorker
@@ -64,12 +64,12 @@ function sendNotification(title, body, timeout=12000){
 	console.log("sendNotification:", title);
 	if(!Push.Permission.has()){
 		Push.Permission.request(()=>{
-			console.log("onGranted!!");
+			console.log("onGranted");
 			const status = Push.Permission.get();// Status
 			console.log(status);
 			createNotification(title, body, timeout);
 		}, ()=>{
-			console.log("onDenied!!");
+			console.log("onDenied");
 			const status = Push.Permission.get();// Status
 			console.log(status);
 		});

@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const FONT_SIZE = 28;
 const A_RACIO   = 3/4;
@@ -148,7 +148,7 @@ function touchStarted(){
 }
 
 function actionPanda(){
-	console.log("actionPanda!!");
+	console.log("actionPanda");
 	if(animals.length <= 0) return;
 	if(isMovingAll()) return;
 	const animal = animals[animals.length-1];
@@ -166,7 +166,7 @@ function actionPanda(){
 }
 
 function actionBear(){
-	console.log("actionBear!!");
+	console.log("actionBear");
 	if(animals.length <= 0) return;
 	if(isMovingAll()) return;
 	const animal = animals[animals.length-1];

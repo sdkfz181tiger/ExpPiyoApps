@@ -2761,8 +2761,8 @@ function () {
      *    mySound.addCue(0, changeText, "hello" );
      *    mySound.addCue(0.5, changeText, "hello," );
      *    mySound.addCue(1, changeText, "hello, p5!");
-     *    mySound.addCue(1.5, changeText, "hello, p5!!");
-     *    mySound.addCue(2, changeText, "hello, p5!!!!!");
+     *    mySound.addCue(1.5, changeText, "hello, p5");
+     *    mySound.addCue(2, changeText, "hello, p5!!!");
      *  }
      *
      *  function changeText(val) {

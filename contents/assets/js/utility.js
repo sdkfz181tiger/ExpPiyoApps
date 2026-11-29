@@ -1,4 +1,4 @@
-console.log("utility.js!!");
+console.log("utility.js");
 
 //==========
 // ServiceWorker
@@ -25,7 +25,7 @@ window.addEventListener("beforeinstallprompt", (prompt)=>{
 });
 
 window.addEventListener("appinstalled", ()=>{
-	showToast("Success", "0 min ago.", "installed!!");
+	showToast("Success", "0 min ago.", "installed");
 });
 
 //==========

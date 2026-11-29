@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const KEY_STORAGE  = "apps";
 
@@ -15,10 +15,10 @@ const app = Vue.createApp({
 		return myData;
 	},
 	created(){
-		console.log("created!!");
+		console.log("created");
 	},
 	mounted(){
-		console.log("mounted!!");
+		console.log("mounted");
 		this.changeMode(MODE_TITLE);
 
 		// Icons

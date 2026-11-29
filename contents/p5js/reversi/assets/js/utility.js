@@ -1,4 +1,4 @@
-console.log("utility.js!!");
+console.log("utility.js");
 
 //==========
 // ServiceWorker
@@ -141,7 +141,7 @@ class ReversiManager{
 			}, T_WAIT);
 		}else{
 			if(this._bdManager.isFinished(board)){
-				console.log("Finished!!");
+				console.log("Finished");
 				const result = this._bdManager.judgeBoard(board);
 				this._msgResult = "";
 				if(result == T_NONE){

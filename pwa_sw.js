@@ -1,6 +1,6 @@
 //==========
 // ServiceWorker
-console.log("Hello ServiceWorker!!");
+console.log("Hello ServiceWorker");
 
 const CACHE_VERSION = "cache_1.0.0";
 const CACHE_FILES = ["./contents/assets/images/logo.png"];

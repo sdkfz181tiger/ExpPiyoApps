@@ -1,4 +1,4 @@
-console.log("main.js!!");
+console.log("main.js");
 
 const FONT_SIZE = 28;
 const A_RACIO   = 3/4;
@@ -54,7 +54,7 @@ function setup(){
 	cntHigh  = loadHighScore();// HighScore
 	// Countdown
 	cntDown = new Countdown(cX, cY+gSize*11, gSize*4, 
-		()=>{console.log("onFinished!!");});
+		()=>{console.log("onFinished");});
 	// RetryDialog
 	btnRetryDialog = new Button(cX, cY+gSize*12, gSize*6, gSize*2.2, 
 		"RETRY", "#ff595e", false, ()=>{showRetryDialog();});
