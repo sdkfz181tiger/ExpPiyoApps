@@ -34,8 +34,7 @@ const app = Vue.createApp({
 				const td = document.createElement("td");
 				td.className = "pb-1";
 				td.innerHTML = `
-					<a class="btn btn-light btn-lg mx-2"
-					   href="./contents/nkgc/template/index.html?id=${item.id}">
+					<a href="./contents/nkgc/template/index.html?id=${item.id}">
 						<img src="./contents/nkgc/template/games/${item.id}.png">
 					</a><br>
 					<small>${item.title}</small>
