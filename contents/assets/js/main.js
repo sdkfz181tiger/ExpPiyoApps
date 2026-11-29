@@ -36,7 +36,7 @@ const app = Vue.createApp({
 				td.className = "pb-1";
 				td.innerHTML = `
 					<a class="mx-2"
-					   href=${path}index.html?id=${item.id}">
+					   href="${path}index.html?id=${item.id}">
 						<img src="${path}games/${item.id}.png">
 					</a><br>
 					<small>${item.title}</small>
