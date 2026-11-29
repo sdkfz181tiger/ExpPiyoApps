@@ -36,6 +36,13 @@ app.component("imobile", {
 		console.log("created");
 	},
 	mounted(){
+		// Icons
+		loadAxios("./contents/nanto/template/data.json", json=>{
+			print(json);
+		}, (err)=>{
+			showToast("Error", "0 min ago", "通信エラーです");
+		});
+
 		// Axios
 		loadAxios("./contents/assets/imobile.json", json=>{
 			const type = (this.isMobile())?"sp":"pc";
