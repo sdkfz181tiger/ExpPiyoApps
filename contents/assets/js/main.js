@@ -33,7 +33,7 @@ const app = Vue.createApp({
 				}
 				const tr = tbody.lastElementChild;
 				const td = document.createElement("td");
-				td.className = "pb-1";
+				td.className = "pt-1 pb-2";
 				td.innerHTML = `
 					<a class="mx-2"
 					   href="${path}index.html?id=${item.id}">
