@@ -26,7 +26,14 @@ header i{
 }
 
 .navbar img{
-	width: auto; height: 2.4rem;
+	width: auto; height: 2.2rem;
+}
+
+.navbar {
+	background: url("../images/nkgc_bkg.png");
+	background-repeat: repeat-x;
+	background-position: center;
+	background-size: auto 100%;
 }
 
 .game-container{
